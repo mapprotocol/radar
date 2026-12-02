@@ -8,24 +8,32 @@ definitions:
   stream.AddEventReq:
     properties:
       address:
+        description: 合约地址，必填，不能是零地址
         type: string
       block_number:
+        description: 从哪个高度开始补扫，十进制字符串；不传为 latest，传了必须同时传 chain_id
         type: string
       chain_id:
+        description: 链 id；不传或 0 表示所有链
         type: integer
       format:
+        description: 事件签名，必填，如 MessageOut(bytes32,uint256,bytes)
         type: string
       project_id:
+        description: 项目 id，必填且非 0（不校验是否存在）
         type: integer
     required:
     - address
     - format
+    - project_id
     type: object
   stream.AddProjectReq:
     properties:
       desc:
+        description: 项目描述，可选
         type: string
       name:
+        description: 项目名，必填
         type: string
     required:
     - name
@@ -33,34 +41,44 @@ definitions:
   stream.ChainEventStatistics:
     properties:
       chain_id:
+        description: 链 id
         type: string
       message_in:
+        description: 当天 MessageIn 事件数
         type: integer
       message_out:
+        description: 当天 MessageOut 事件数
         type: integer
     type: object
   stream.CommonResp:
     properties:
       code:
+        description: 200 成功；500 业务失败（HTTP 状态码仍是 200）；400/401/503 见各接口
         type: integer
-      data: {}
+      data:
+        description: 业务数据，失败时为 null
       message:
+        description: success 或失败原因
         type: string
     type: object
   stream.DailyEventStatistics:
     properties:
       chains:
+        description: 各链计数
         items:
           $ref: '#/definitions/stream.ChainEventStatistics'
         type: array
       date:
+        description: 日期，YYYY-MM-DD
         type: string
       updated_at:
+        description: 该天数据最后更新时间，Unix 秒
         type: integer
     type: object
   stream.DelEventReq:
     properties:
       id:
+        description: 事件 id，必填
         type: integer
     required:
     - id
@@ -68,89 +86,122 @@ definitions:
   stream.EventListResp:
     properties:
       limit:
+        description: 原样回显请求里的 limit
         type: integer
       list:
+        description: 事件列表
         items:
           $ref: '#/definitions/stream.GetEventResp'
         type: array
       page:
+        description: 原样回显请求里的 offset，未生效
         type: integer
       total:
+        description: 满足条件的总数（含 id 游标条件，不受 limit 影响）
         type: integer
     type: object
   stream.EventStatisticsResp:
     properties:
       days:
+        description: 按天的统计
         items:
           $ref: '#/definitions/stream.DailyEventStatistics'
         type: array
       end_date:
+        description: 最后一天（今天），YYYY-MM-DD
         type: string
       start_date:
+        description: 第一天，YYYY-MM-DD
         type: string
       timezone:
+        description: 统计使用的时区，api.json 的 event_statistics_timezone，默认 UTC
         type: string
       updated_at:
+        description: 统计数据最后更新时间，Unix 秒
         type: integer
     type: object
   stream.GetEventReq:
     properties:
       format:
+        description: 事件签名，可选
         type: string
       id:
+        description: 事件 id，可选
         type: integer
       project_id:
+        description: 项目 id，可选
         type: integer
       topic:
+        description: 事件 topic，可选
         type: string
     type: object
   stream.GetEventResp:
     properties:
       created:
+        description: 创建时间，Unix 秒
         type: integer
       format:
+        description: 事件签名
         type: string
       id:
+        description: 事件 id
         type: integer
       project_id:
+        description: 项目 id
         type: integer
       topic:
+        description: 事件 topic
         type: string
     type: object
   stream.GetMosResp:
     properties:
       block_hash:
+        description: 区块 hash（/v1/mos/block/list 不返回，为空）
         type: string
       block_number:
+        description: 区块高度
         type: integer
       chain_id:
+        description: 链 id
         type: integer
       contract_address:
+        description: 发出日志的合约地址
         type: string
       event_id:
+        description: 匹配到的事件 id
         type: integer
       id:
+        description: 记录 id，用作 /v1/mos/list 的游标
         type: integer
       log_data:
+        description: 日志 data，0x 开头的十六进制
         type: string
       log_index:
+        description: 日志在区块内的序号
         type: integer
       project_id:
+        description: 项目 id
         type: integer
       topic:
+        description: 日志 topic0
         type: string
       tx_hash:
+        description: 交易 hash
         type: string
       tx_index:
+        description: 交易在区块内的序号
         type: integer
       tx_timestamp:
+        description: 区块时间，Unix 秒
         type: integer
     type: object
   stream.GetProjectReq:
     properties:
       id:
+        description: 项目 id，可选，和 name 同时匹配
         type: integer
       name:
+        description: 项目名，必填
         type: string
     required:
     - name
@@ -158,49 +209,65 @@ definitions:
   stream.GetProjectResp:
     properties:
       created:
+        description: 创建时间，Unix 秒
         type: integer
       desc:
+        description: 项目描述
         type: string
       id:
+        description: 项目 id
         type: integer
       name:
+        description: 项目名
         type: string
     type: object
   stream.ListeningEvent:
     properties:
       address:
+        description: 合约地址
         type: string
       block_number:
+        description: 注册时指定的起始高度，latest 或十进制字符串
         type: string
       created:
+        description: 创建时间，Unix 秒
         type: integer
       format:
+        description: 事件签名
         type: string
       id:
+        description: 事件 id
         type: integer
       project_id:
+        description: 项目 id
         type: integer
       topic:
+        description: 事件 topic
         type: string
     type: object
   stream.ListeningEventsResp:
     properties:
       chain_id:
+        description: 查询的链 id
         type: string
       list:
+        description: 该链生效的事件定义，含不限链的全局定义，按 id 升序
         items:
           $ref: '#/definitions/stream.ListeningEvent'
         type: array
       total:
+        description: list 条数
         type: integer
     type: object
   stream.MosListResp:
     properties:
       list:
+        description: 日志列表
         items:
           $ref: '#/definitions/stream.GetMosResp'
         type: array
       total:
+        description: 恒为 0（计数已关闭），翻页以 list 是否为空为准
         type: integer
     type: object
 info:
@@ -214,9 +281,11 @@ info:
 paths:
   /v1/block:
     get:
-      description: filter 主实例约每 3 秒写一次，data 为十进制字符串
+      description: |-
+        返回 filter 主实例记录的链上最新高度（block 表），约每 3 秒更新一次；data 为十进制字符串。
+        没有这条链的记录时 code=500，message 含 record not found
       parameters:
-      - description: 链 id（必填，非 0）
+      - description: 链 id，必填且非 0
         in: query
         name: chain_id
         required: true
@@ -225,7 +294,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -234,7 +303,7 @@ paths:
                   type: string
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -245,9 +314,11 @@ paths:
       - block
   /v1/block/scan:
     get:
-      description: filter 主实例约每 3 秒写一次已扫描到的高度，data 为十进制字符串
+      description: |-
+        返回 filter 主实例已扫描到的高度（scan_block 表），约每 3 秒更新一次；data 为十进制字符串。
+        没有这条链的记录时 code=500，message 含 record not found
       parameters:
-      - description: 链 id（必填，非 0）
+      - description: 链 id，必填且非 0
         in: query
         name: chain_id
         required: true
@@ -256,7 +327,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -265,7 +336,7 @@ paths:
                   type: string
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -278,6 +349,7 @@ paths:
     delete:
       consumes:
       - application/json
+      description: 按 id 物理删除这一行；id 不存在也返回成功。已经在运行的 filter 不会因此停止监听这个事件，要停止需重启 filter
       parameters:
       - description: id 必填
         in: body
@@ -289,11 +361,11 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             $ref: '#/definitions/stream.CommonResp'
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -305,10 +377,11 @@ paths:
     get:
       consumes:
       - application/json
-      description: 注意：参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器无法发送，请用 curl -X
-        GET -d
+      description: |-
+        参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器发不出，请用 curl -X GET -H 'Content-Type: application/json' -d '{"id":1}'。
+        id、project_id、format、topic 都是可选的精确匹配条件，给几个按几个过滤，返回匹配的第一条（id 最小）；都不给时返回表里第一条。查不到时 code=500，message 含 record not found
       parameters:
-      - description: 按 id / project_id / format / topic 过滤
+      - description: 查询条件
         in: body
         name: body
         required: true
@@ -318,7 +391,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -327,7 +400,7 @@ paths:
                   $ref: '#/definitions/stream.GetEventResp'
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -340,10 +413,11 @@ paths:
       consumes:
       - application/json
       description: |-
-        format 为事件签名（如 MessageOut(bytes32,uint256,bytes)），topic 由服务端计算；
-        不传 chain_id 表示所有链都监听；指定 block_number 时必须同时指定 chain_id
+        project_id、address（不能是零地址）、format 必填；topic 由 format 计算，不用传。
+        chain_id 不传表示所有链都监听；block_number 不传为 latest（从当前高度开始），传十进制高度时 filter 会从该高度补扫到当前进度，此时必须同时传 chain_id。
+        不校验 project_id 是否存在，也不去重：同一链、地址、签名重复提交会生成重复记录。新事件在 filter 下一轮刷新（约 30 秒）后生效。成功时 data 为 null
       parameters:
-      - description: project_id、format、address 必填
+      - description: 事件定义
         in: body
         name: body
         required: true
@@ -353,11 +427,11 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             $ref: '#/definitions/stream.CommonResp'
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -368,37 +442,41 @@ paths:
       - event
   /v1/event/list:
     get:
+      description: |-
+        返回 id 大于参数 id 的事件，按 project_id / format / topic 精确过滤。
+        注意：limit 没有默认值，不传或传 0 时 list 为空（total 仍是满足条件的总数）；offset 当前未生效，返回体里的 page 只是原样回显 offset
       parameters:
-      - description: 事件 id（必填，非 0）
+      - description: 游标，必填且非 0：只返回 id 大于它的事件（要从头查就传 1，但 id=1 本身取不到）
         in: query
         name: id
+        required: true
+        type: integer
+      - description: 条数，必须传正数
+        in: query
+        name: limit
         required: true
         type: integer
       - description: 项目 id
         in: query
         name: project_id
         type: integer
-      - description: 事件签名
+      - description: 事件签名，如 MessageOut(bytes32,uint256,bytes)
         in: query
         name: format
         type: string
-      - description: 事件 topic
+      - description: 事件 topic（0x 开头的 32 字节哈希）
         in: query
         name: topic
         type: string
-      - description: 偏移
+      - description: 当前未生效
         in: query
         name: offset
-        type: integer
-      - description: 条数
-        in: query
-        name: limit
         type: integer
       produces:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -407,7 +485,7 @@ paths:
                   $ref: '#/definitions/stream.EventListResp'
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -456,7 +534,8 @@ paths:
       - event
   /v1/event/statistics:
     get:
-      description: 按天、按链统计 MessageOut / MessageIn 数量；详见 API_EVENT_STATISTICS.md
+      description: 最近 7 天（含今天）按天、按链统计 MessageOut / MessageIn 数量，每条已知链每天都有一项（没有事件时为
+        0）；数据在内存里缓存、每小时刷新。详见 API_EVENT_STATISTICS.md
       produces:
       - application/json
       responses:
@@ -485,33 +564,30 @@ paths:
       - event
   /v1/mos/block/list:
     get:
+      description: |-
+        返回 chain_id 链上、恰好在 block_number 这个区块里的记录（精确匹配，不是范围），不保证顺序，也没有游标，单个区块超过 limit 条时取不全。
+        注意：返回体里的 total 恒为 0，list 里的 block_hash 为空
       parameters:
-      - description: 链 id（必填，非 0）
+      - description: 链 id，必填且非 0
         in: query
         name: chain_id
         required: true
         type: integer
-      - description: 项目 id
+      - description: 区块高度，精确匹配；不传等于查 0 号区块，结果为空
+        in: query
+        name: block_number
+        required: true
+        type: integer
+      - description: 事件 topic，多个用英文逗号分隔，必填：不传时只会用 event 表 id 最小的 100 个事件去匹配，结果不完整且不会报错
+        in: query
+        name: topic
+        required: true
+        type: string
+      - description: 项目 id；不传则不限项目
         in: query
         name: project_id
         type: integer
-      - description: 事件 topic，多个用英文逗号分隔
-        in: query
-        name: topic
-        type: string
-      - description: 游标：只返回 id 大于它的记录
-        in: query
-        name: id
-        type: integer
-      - description: 区块高度
-        in: query
-        name: block_number
-        type: integer
-      - description: 交易 hash
-        in: query
-        name: tx_hash
-        type: string
-      - description: 条数，1~100，默认 10
+      - description: 条数，1~100；不传、0 或大于 100 时按 10
         in: query
         name: limit
         type: integer
@@ -519,7 +595,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -528,46 +604,48 @@ paths:
                   $ref: '#/definitions/stream.MosListResp'
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
       - ApiKeyAuth: []
       - BearerAuth: []
-      summary: 按链拉取事件日志
+      summary: 按区块拉取事件日志
       tags:
       - mos
   /v1/mos/list:
     get:
-      description: 按 id 游标增量拉取：返回 id 大于参数 id 的记录，id 不传按 1 处理；limit 不传或大于 100 时按 10
-        处理
+      description: |-
+        按 id 游标增量拉取：返回 id 大于参数 id 的记录，按 id 升序；拿本页最后一条的 id 作为下一页的 id。
+        注意：返回体里的 total 恒为 0（计数已关闭），翻页请以 list 是否为空为准
       parameters:
-      - description: 项目 id（必填，非 0）
+      - description: 项目 id，必填且非 0
         in: query
         name: project_id
         required: true
         type: integer
-      - description: 链 id
+      - description: 事件 topic，多个用英文逗号分隔，必填：不传时只会用 event 表 id 最小的 100 个事件去匹配，结果不完整且不会报错
+        in: query
+        name: topic
+        required: true
+        type: string
+      - description: 链 id；不传则返回所有链
         in: query
         name: chain_id
         type: integer
-      - description: 事件 topic，多个用英文逗号分隔
-        in: query
-        name: topic
-        type: string
-      - description: 游标：只返回 id 大于它的记录
+      - description: 游标：只返回 id 大于它的记录；不传或 0 按 1 处理
         in: query
         name: id
         type: integer
-      - description: 区块高度
+      - description: 只返回区块高度大于等于它的记录
         in: query
         name: block_number
         type: integer
-      - description: 交易 hash
+      - description: 交易 hash，精确匹配
         in: query
         name: tx_hash
         type: string
-      - description: 条数，1~100，默认 10
+      - description: 条数，1~100；不传、0 或大于 100 时按 10
         in: query
         name: limit
         type: integer
@@ -575,7 +653,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -584,7 +662,7 @@ paths:
                   $ref: '#/definitions/stream.MosListResp'
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -595,29 +673,32 @@ paths:
       - mos
   /v1/mos/max/id:
     get:
+      description: 条件和 /v1/mos/list 相同（没有 limit），返回满足条件的最大记录 id；没有匹配记录时 data.id 为
+        0
       parameters:
-      - description: 项目 id（必填，非 0）
+      - description: 项目 id，必填且非 0
         in: query
         name: project_id
         required: true
         type: integer
-      - description: 链 id
+      - description: 事件 topic，多个用英文逗号分隔，必填：不传时只会用 event 表 id 最小的 100 个事件去匹配，结果不完整且不会报错
+        in: query
+        name: topic
+        required: true
+        type: string
+      - description: 链 id；不传则不限链
         in: query
         name: chain_id
         type: integer
-      - description: 事件 topic，多个用英文逗号分隔
-        in: query
-        name: topic
-        type: string
-      - description: 游标：只返回 id 大于它的记录
+      - description: 只统计 id 大于它的记录；不传或 0 表示不限
         in: query
         name: id
         type: integer
-      - description: 区块高度
+      - description: 只统计区块高度大于等于它的记录
         in: query
         name: block_number
         type: integer
-      - description: 交易 hash
+      - description: 交易 hash，精确匹配
         in: query
         name: tx_hash
         type: string
@@ -625,7 +706,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -634,7 +715,7 @@ paths:
                   $ref: '#/definitions/handler.MaxIDResp'
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -647,10 +728,11 @@ paths:
     get:
       consumes:
       - application/json
-      description: 注意：参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器无法发送，请用 curl -X
-        GET -d
+      description: |-
+        参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器发不出，请用 curl -X GET -H 'Content-Type: application/json' -d '{"name":"..."}'。
+        name 必填，id 可选（同时给时两者都要匹配）；同名有多个时返回 id 最小的；查不到时 code=500，message 含 record not found
       parameters:
-      - description: name 必填
+      - description: 查询条件
         in: body
         name: body
         required: true
@@ -660,7 +742,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             allOf:
             - $ref: '#/definitions/stream.CommonResp'
@@ -669,7 +751,7 @@ paths:
                   $ref: '#/definitions/stream.GetProjectResp'
               type: object
         "401":
-          description: Unauthorized
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:
@@ -681,7 +763,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: name 为必填；重名等业务失败同样返回 HTTP 200，需看 body 里的 code
+      description: name 必填，desc 可选。库表对 name 没有唯一约束，同名可以重复创建。成功时 data 为 null，不返回新项目
+        id，需要 id 请再调 GET /v1/project
       parameters:
       - description: 项目信息
         in: body
@@ -693,11 +776,11 @@ paths:
       - application/json
       responses:
         "200":
-          description: code=200 成功，其他 code 为失败
+          description: code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因
           schema:
             $ref: '#/definitions/stream.CommonResp'
         "401":
-          description: 缺少或错误的 API Key，且不在 IP 白名单
+          description: 不在 IP 白名单且未带有效 API Key
           schema:
             $ref: '#/definitions/stream.CommonResp'
       security:

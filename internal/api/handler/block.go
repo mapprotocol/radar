@@ -19,12 +19,13 @@ func NewBlock(db *gorm.DB) *Block {
 // Get 查询链上最新高度
 //
 //	@Summary		链上最新高度
-//	@Description	filter 主实例约每 3 秒写一次，data 为十进制字符串
+//	@Description	返回 filter 主实例记录的链上最新高度（block 表），约每 3 秒更新一次；data 为十进制字符串。
+//	@Description	没有这条链的记录时 code=500，message 含 record not found
 //	@Tags			block
 //	@Produce		json
-//	@Param			chain_id	query		int									true	"链 id（必填，非 0）"
-//	@Success		200			{object}	stream.CommonResp{data=string}	"code=200 成功，其他 code 为失败"
-//	@Failure		401			{object}	stream.CommonResp
+//	@Param			chain_id	query		int									true	"链 id，必填且非 0"
+//	@Success		200			{object}	stream.CommonResp{data=string}	"code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因"
+//	@Failure		401	{object}	stream.CommonResp	"不在 IP 白名单且未带有效 API Key"
 //	@Security		ApiKeyAuth
 //	@Security		BearerAuth
 //	@Router			/v1/block [get]
@@ -51,12 +52,13 @@ func (p *Block) Get(c *gin.Context) {
 // GetCurrentScan 查询当前扫描进度
 //
 //	@Summary		扫描进度
-//	@Description	filter 主实例约每 3 秒写一次已扫描到的高度，data 为十进制字符串
+//	@Description	返回 filter 主实例已扫描到的高度（scan_block 表），约每 3 秒更新一次；data 为十进制字符串。
+//	@Description	没有这条链的记录时 code=500，message 含 record not found
 //	@Tags			block
 //	@Produce		json
-//	@Param			chain_id	query		int									true	"链 id（必填，非 0）"
-//	@Success		200			{object}	stream.CommonResp{data=string}	"code=200 成功，其他 code 为失败"
-//	@Failure		401			{object}	stream.CommonResp
+//	@Param			chain_id	query		int									true	"链 id，必填且非 0"
+//	@Success		200			{object}	stream.CommonResp{data=string}	"code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因"
+//	@Failure		401	{object}	stream.CommonResp	"不在 IP 白名单且未带有效 API Key"
 //	@Security		ApiKeyAuth
 //	@Security		BearerAuth
 //	@Router			/v1/block/scan [get]

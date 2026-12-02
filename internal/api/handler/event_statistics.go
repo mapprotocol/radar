@@ -20,7 +20,7 @@ func NewEventStatistics(srv *service.EventStatistics) *EventStatistics {
 // Get 每日事件统计
 //
 //	@Summary		每日事件统计
-//	@Description	按天、按链统计 MessageOut / MessageIn 数量；详见 API_EVENT_STATISTICS.md
+//	@Description	最近 7 天（含今天）按天、按链统计 MessageOut / MessageIn 数量，每条已知链每天都有一项（没有事件时为 0）；数据在内存里缓存、每小时刷新。详见 API_EVENT_STATISTICS.md
 //	@Tags			event
 //	@Produce		json
 //	@Success		200	{object}	stream.CommonResp{data=stream.EventStatisticsResp}
