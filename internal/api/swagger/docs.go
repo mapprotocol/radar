@@ -25,7 +25,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "filter 主实例约每 3 秒写一次，data 为十进制字符串",
+                "description": "返回 filter 主实例记录的链上最新高度（block 表），约每 3 秒更新一次；data 为十进制字符串。\n没有这条链的记录时 code=500，message 含 record not found",
                 "produces": [
                     "application/json"
                 ],
@@ -36,7 +36,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "链 id（必填，非 0）",
+                        "description": "链 id，必填且非 0",
                         "name": "chain_id",
                         "in": "query",
                         "required": true
@@ -44,7 +44,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -62,7 +62,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -80,7 +80,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "filter 主实例约每 3 秒写一次已扫描到的高度，data 为十进制字符串",
+                "description": "返回 filter 主实例已扫描到的高度（scan_block 表），约每 3 秒更新一次；data 为十进制字符串。\n没有这条链的记录时 code=500，message 含 record not found",
                 "produces": [
                     "application/json"
                 ],
@@ -91,7 +91,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "链 id（必填，非 0）",
+                        "description": "链 id，必填且非 0",
                         "name": "chain_id",
                         "in": "query",
                         "required": true
@@ -99,7 +99,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -117,7 +117,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -135,7 +135,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "注意：参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器无法发送，请用 curl -X GET -d",
+                "description": "参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器发不出，请用 curl -X GET -H 'Content-Type: application/json' -d '{\"id\":1}'。\nid、project_id、format、topic 都是可选的精确匹配条件，给几个按几个过滤，返回匹配的第一条（id 最小）；都不给时返回表里第一条。查不到时 code=500，message 含 record not found",
                 "consumes": [
                     "application/json"
                 ],
@@ -148,7 +148,7 @@ const docTemplate = `{
                 "summary": "查询事件",
                 "parameters": [
                     {
-                        "description": "按 id / project_id / format / topic 过滤",
+                        "description": "查询条件",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -159,7 +159,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -177,7 +177,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -193,7 +193,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "format 为事件签名（如 MessageOut(bytes32,uint256,bytes)），topic 由服务端计算；\n不传 chain_id 表示所有链都监听；指定 block_number 时必须同时指定 chain_id",
+                "description": "project_id、address（不能是零地址）、format 必填；topic 由 format 计算，不用传。\nchain_id 不传表示所有链都监听；block_number 不传为 latest（从当前高度开始），传十进制高度时 filter 会从该高度补扫到当前进度，此时必须同时传 chain_id。\n不校验 project_id 是否存在，也不去重：同一链、地址、签名重复提交会生成重复记录。新事件在 filter 下一轮刷新（约 30 秒）后生效。成功时 data 为 null",
                 "consumes": [
                     "application/json"
                 ],
@@ -206,7 +206,7 @@ const docTemplate = `{
                 "summary": "注册事件",
                 "parameters": [
                     {
-                        "description": "project_id、format、address 必填",
+                        "description": "事件定义",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -217,13 +217,13 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -239,6 +239,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "按 id 物理删除这一行；id 不存在也返回成功。已经在运行的 filter 不会因此停止监听这个事件，要停止需重启 filter",
                 "consumes": [
                     "application/json"
                 ],
@@ -262,13 +263,13 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -286,6 +287,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "返回 id 大于参数 id 的事件，按 project_id / format / topic 精确过滤。\n注意：limit 没有默认值，不传或传 0 时 list 为空（total 仍是满足条件的总数）；offset 当前未生效，返回体里的 page 只是原样回显 offset",
                 "produces": [
                     "application/json"
                 ],
@@ -296,8 +298,15 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "事件 id（必填，非 0）",
+                        "description": "游标，必填且非 0：只返回 id 大于它的事件（要从头查就传 1，但 id=1 本身取不到）",
                         "name": "id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "条数，必须传正数",
+                        "name": "limit",
                         "in": "query",
                         "required": true
                     },
@@ -309,32 +318,26 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "事件签名",
+                        "description": "事件签名，如 MessageOut(bytes32,uint256,bytes)",
                         "name": "format",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "事件 topic",
+                        "description": "事件 topic（0x 开头的 32 字节哈希）",
                         "name": "topic",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "偏移",
+                        "description": "当前未生效",
                         "name": "offset",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "条数",
-                        "name": "limit",
                         "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -352,7 +355,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -436,7 +439,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "按天、按链统计 MessageOut / MessageIn 数量；详见 API_EVENT_STATISTICS.md",
+                "description": "最近 7 天（含今天）按天、按链统计 MessageOut / MessageIn 数量，每条已知链每天都有一项（没有事件时为 0）；数据在内存里缓存、每小时刷新。详见 API_EVENT_STATISTICS.md",
                 "produces": [
                     "application/json"
                 ],
@@ -488,62 +491,52 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "返回 chain_id 链上、恰好在 block_number 这个区块里的记录（精确匹配，不是范围），不保证顺序，也没有游标，单个区块超过 limit 条时取不全。\n注意：返回体里的 total 恒为 0，list 里的 block_hash 为空",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "mos"
                 ],
-                "summary": "按链拉取事件日志",
+                "summary": "按区块拉取事件日志",
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "链 id（必填，非 0）",
+                        "description": "链 id，必填且非 0",
                         "name": "chain_id",
                         "in": "query",
                         "required": true
                     },
                     {
                         "type": "integer",
-                        "description": "项目 id",
-                        "name": "project_id",
-                        "in": "query"
+                        "description": "区块高度，精确匹配；不传等于查 0 号区块，结果为空",
+                        "name": "block_number",
+                        "in": "query",
+                        "required": true
                     },
                     {
                         "type": "string",
-                        "description": "事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）",
+                        "description": "事件 topic，多个用英文逗号分隔，必填：不传时只会用 event 表 id 最小的 100 个事件去匹配，结果不完整且不会报错",
                         "name": "topic",
                         "in": "query",
                         "required": true
                     },
                     {
                         "type": "integer",
-                        "description": "游标：只返回 id 大于它的记录",
-                        "name": "id",
+                        "description": "项目 id；不传则不限项目",
+                        "name": "project_id",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "区块高度",
-                        "name": "block_number",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "交易 hash",
-                        "name": "tx_hash",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "条数，1~100，默认 10",
+                        "description": "条数，1~100；不传、0 或大于 100 时按 10",
                         "name": "limit",
                         "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -561,7 +554,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -579,7 +572,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "按 id 游标增量拉取：返回 id 大于参数 id 的记录，id 不传按 1 处理；limit 不传或大于 100 时按 10 处理",
+                "description": "按 id 游标增量拉取：返回 id 大于参数 id 的记录，按 id 升序；拿本页最后一条的 id 作为下一页的 id。\n注意：返回体里的 total 恒为 0（计数已关闭），翻页请以 list 是否为空为准",
                 "produces": [
                     "application/json"
                 ],
@@ -590,8 +583,15 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "项目 id（必填，非 0）",
+                        "description": "项目 id，必填且非 0",
                         "name": "project_id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "事件 topic，多个用英文逗号分隔，必填：不传时只会用 event 表 id 最小的 100 个事件去匹配，结果不完整且不会报错",
+                        "name": "topic",
                         "in": "query",
                         "required": true
                     },
@@ -602,40 +602,33 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
-                        "type": "string",
-                        "description": "事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）",
-                        "name": "topic",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
                         "type": "integer",
-                        "description": "游标：只返回 id 大于它的记录",
+                        "description": "游标：只返回 id 大于它的记录；不传或 0 按 1 处理",
                         "name": "id",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "区块高度",
+                        "description": "只返回区块高度大于等于它的记录",
                         "name": "block_number",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "交易 hash",
+                        "description": "交易 hash，精确匹配",
                         "name": "tx_hash",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "条数，1~100，默认 10",
+                        "description": "条数，1~100；不传、0 或大于 100 时按 10",
                         "name": "limit",
                         "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -653,7 +646,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -671,6 +664,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "条件和 /v1/mos/list 相同（没有 limit），返回满足条件的最大记录 id；没有匹配记录时 data.id 为 0",
                 "produces": [
                     "application/json"
                 ],
@@ -681,46 +675,46 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "项目 id（必填，非 0）",
+                        "description": "项目 id，必填且非 0",
                         "name": "project_id",
                         "in": "query",
                         "required": true
                     },
                     {
-                        "type": "integer",
-                        "description": "链 id；不传则返回所有链",
-                        "name": "chain_id",
-                        "in": "query"
-                    },
-                    {
                         "type": "string",
-                        "description": "事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）",
+                        "description": "事件 topic，多个用英文逗号分隔，必填：不传时只会用 event 表 id 最小的 100 个事件去匹配，结果不完整且不会报错",
                         "name": "topic",
                         "in": "query",
                         "required": true
                     },
                     {
                         "type": "integer",
-                        "description": "游标：只返回 id 大于它的记录",
+                        "description": "链 id；不传则不限链",
+                        "name": "chain_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "只统计 id 大于它的记录；不传或 0 表示不限",
                         "name": "id",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "区块高度",
+                        "description": "只统计区块高度大于等于它的记录",
                         "name": "block_number",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "交易 hash",
+                        "description": "交易 hash，精确匹配",
                         "name": "tx_hash",
                         "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -738,7 +732,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -756,7 +750,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "注意：参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器无法发送，请用 curl -X GET -d",
+                "description": "参数从 JSON body 读取（GET 带 body），Swagger UI 和浏览器发不出，请用 curl -X GET -H 'Content-Type: application/json' -d '{\"name\":\"...\"}'。\nname 必填，id 可选（同时给时两者都要匹配）；同名有多个时返回 id 最小的；查不到时 code=500，message 含 record not found",
                 "consumes": [
                     "application/json"
                 ],
@@ -769,7 +763,7 @@ const docTemplate = `{
                 "summary": "查询项目",
                 "parameters": [
                     {
-                        "description": "name 必填",
+                        "description": "查询条件",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -780,7 +774,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "allOf": [
                                 {
@@ -798,7 +792,7 @@ const docTemplate = `{
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -814,7 +808,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "name 为必填；重名等业务失败同样返回 HTTP 200，需看 body 里的 code",
+                "description": "name 必填，desc 可选。库表对 name 没有唯一约束，同名可以重复创建。成功时 data 为 null，不返回新项目 id，需要 id 请再调 GET /v1/project",
                 "consumes": [
                     "application/json"
                 ],
@@ -838,13 +832,13 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "code=200 成功，其他 code 为失败",
+                        "description": "code=200 成功；业务失败也是 HTTP 200，code=500，message 为原因",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
                     },
                     "401": {
-                        "description": "缺少或错误的 API Key，且不在 IP 白名单",
+                        "description": "不在 IP 白名单且未带有效 API Key",
                         "schema": {
                             "$ref": "#/definitions/stream.CommonResp"
                         }
@@ -866,22 +860,28 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "address",
-                "format"
+                "format",
+                "project_id"
             ],
             "properties": {
                 "address": {
+                    "description": "合约地址，必填，不能是零地址",
                     "type": "string"
                 },
                 "block_number": {
+                    "description": "从哪个高度开始补扫，十进制字符串；不传为 latest，传了必须同时传 chain_id",
                     "type": "string"
                 },
                 "chain_id": {
+                    "description": "链 id；不传或 0 表示所有链",
                     "type": "integer"
                 },
                 "format": {
+                    "description": "事件签名，必填，如 MessageOut(bytes32,uint256,bytes)",
                     "type": "string"
                 },
                 "project_id": {
+                    "description": "项目 id，必填且非 0（不校验是否存在）",
                     "type": "integer"
                 }
             }
@@ -893,9 +893,11 @@ const docTemplate = `{
             ],
             "properties": {
                 "desc": {
+                    "description": "项目描述，可选",
                     "type": "string"
                 },
                 "name": {
+                    "description": "项目名，必填",
                     "type": "string"
                 }
             }
@@ -904,12 +906,15 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "chain_id": {
+                    "description": "链 id",
                     "type": "string"
                 },
                 "message_in": {
+                    "description": "当天 MessageIn 事件数",
                     "type": "integer"
                 },
                 "message_out": {
+                    "description": "当天 MessageOut 事件数",
                     "type": "integer"
                 }
             }
@@ -918,10 +923,14 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "code": {
+                    "description": "200 成功；500 业务失败（HTTP 状态码仍是 200）；400/401/503 见各接口",
                     "type": "integer"
                 },
-                "data": {},
+                "data": {
+                    "description": "业务数据，失败时为 null"
+                },
                 "message": {
+                    "description": "success 或失败原因",
                     "type": "string"
                 }
             }
@@ -930,15 +939,18 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "chains": {
+                    "description": "各链计数",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/stream.ChainEventStatistics"
                     }
                 },
                 "date": {
+                    "description": "日期，YYYY-MM-DD",
                     "type": "string"
                 },
                 "updated_at": {
+                    "description": "该天数据最后更新时间，Unix 秒",
                     "type": "integer"
                 }
             }
@@ -950,6 +962,7 @@ const docTemplate = `{
             ],
             "properties": {
                 "id": {
+                    "description": "事件 id，必填",
                     "type": "integer"
                 }
             }
@@ -958,18 +971,22 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "limit": {
+                    "description": "原样回显请求里的 limit",
                     "type": "integer"
                 },
                 "list": {
+                    "description": "事件列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/stream.GetEventResp"
                     }
                 },
                 "page": {
+                    "description": "原样回显请求里的 offset，未生效",
                     "type": "integer"
                 },
                 "total": {
+                    "description": "满足条件的总数（含 id 游标条件，不受 limit 影响）",
                     "type": "integer"
                 }
             }
@@ -978,21 +995,26 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "days": {
+                    "description": "按天的统计",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/stream.DailyEventStatistics"
                     }
                 },
                 "end_date": {
+                    "description": "最后一天（今天），YYYY-MM-DD",
                     "type": "string"
                 },
                 "start_date": {
+                    "description": "第一天，YYYY-MM-DD",
                     "type": "string"
                 },
                 "timezone": {
+                    "description": "统计使用的时区，api.json 的 event_statistics_timezone，默认 UTC",
                     "type": "string"
                 },
                 "updated_at": {
+                    "description": "统计数据最后更新时间，Unix 秒",
                     "type": "integer"
                 }
             }
@@ -1001,15 +1023,19 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "format": {
+                    "description": "事件签名，可选",
                     "type": "string"
                 },
                 "id": {
+                    "description": "事件 id，可选",
                     "type": "integer"
                 },
                 "project_id": {
+                    "description": "项目 id，可选",
                     "type": "integer"
                 },
                 "topic": {
+                    "description": "事件 topic，可选",
                     "type": "string"
                 }
             }
@@ -1018,18 +1044,23 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "created": {
+                    "description": "创建时间，Unix 秒",
                     "type": "integer"
                 },
                 "format": {
+                    "description": "事件签名",
                     "type": "string"
                 },
                 "id": {
+                    "description": "事件 id",
                     "type": "integer"
                 },
                 "project_id": {
+                    "description": "项目 id",
                     "type": "integer"
                 },
                 "topic": {
+                    "description": "事件 topic",
                     "type": "string"
                 }
             }
@@ -1038,42 +1069,55 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "block_hash": {
+                    "description": "区块 hash（/v1/mos/block/list 不返回，为空）",
                     "type": "string"
                 },
                 "block_number": {
+                    "description": "区块高度",
                     "type": "integer"
                 },
                 "chain_id": {
+                    "description": "链 id",
                     "type": "integer"
                 },
                 "contract_address": {
+                    "description": "发出日志的合约地址",
                     "type": "string"
                 },
                 "event_id": {
+                    "description": "匹配到的事件 id",
                     "type": "integer"
                 },
                 "id": {
+                    "description": "记录 id，用作 /v1/mos/list 的游标",
                     "type": "integer"
                 },
                 "log_data": {
+                    "description": "日志 data，0x 开头的十六进制",
                     "type": "string"
                 },
                 "log_index": {
+                    "description": "日志在区块内的序号",
                     "type": "integer"
                 },
                 "project_id": {
+                    "description": "项目 id",
                     "type": "integer"
                 },
                 "topic": {
+                    "description": "日志 topic0",
                     "type": "string"
                 },
                 "tx_hash": {
+                    "description": "交易 hash",
                     "type": "string"
                 },
                 "tx_index": {
+                    "description": "交易在区块内的序号",
                     "type": "integer"
                 },
                 "tx_timestamp": {
+                    "description": "区块时间，Unix 秒",
                     "type": "integer"
                 }
             }
@@ -1085,9 +1129,11 @@ const docTemplate = `{
             ],
             "properties": {
                 "id": {
+                    "description": "项目 id，可选，和 name 同时匹配",
                     "type": "integer"
                 },
                 "name": {
+                    "description": "项目名，必填",
                     "type": "string"
                 }
             }
@@ -1096,15 +1142,19 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "created": {
+                    "description": "创建时间，Unix 秒",
                     "type": "integer"
                 },
                 "desc": {
+                    "description": "项目描述",
                     "type": "string"
                 },
                 "id": {
+                    "description": "项目 id",
                     "type": "integer"
                 },
                 "name": {
+                    "description": "项目名",
                     "type": "string"
                 }
             }
@@ -1113,24 +1163,31 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "address": {
+                    "description": "合约地址",
                     "type": "string"
                 },
                 "block_number": {
+                    "description": "注册时指定的起始高度，latest 或十进制字符串",
                     "type": "string"
                 },
                 "created": {
+                    "description": "创建时间，Unix 秒",
                     "type": "integer"
                 },
                 "format": {
+                    "description": "事件签名",
                     "type": "string"
                 },
                 "id": {
+                    "description": "事件 id",
                     "type": "integer"
                 },
                 "project_id": {
+                    "description": "项目 id",
                     "type": "integer"
                 },
                 "topic": {
+                    "description": "事件 topic",
                     "type": "string"
                 }
             }
@@ -1139,15 +1196,18 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "chain_id": {
+                    "description": "查询的链 id",
                     "type": "string"
                 },
                 "list": {
+                    "description": "该链生效的事件定义，含不限链的全局定义，按 id 升序",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/stream.ListeningEvent"
                     }
                 },
                 "total": {
+                    "description": "list 条数",
                     "type": "integer"
                 }
             }
@@ -1156,12 +1216,14 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "list": {
+                    "description": "日志列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/stream.GetMosResp"
                     }
                 },
                 "total": {
+                    "description": "恒为 0（计数已关闭），翻页以 list 是否为空为准",
                     "type": "integer"
                 }
             }
