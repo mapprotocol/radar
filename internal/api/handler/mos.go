@@ -28,8 +28,8 @@ func NewMos(db *gorm.DB) *Mos {
 //	@Tags			mos
 //	@Produce		json
 //	@Param		project_id		query		int		true	"项目 id（必填，非 0）"
-//	@Param		chain_id		query		int		false	"链 id"
-//	@Param		topic			query		string	false	"事件 topic，多个用英文逗号分隔"
+//	@Param		chain_id		query		int		false	"链 id；不传则返回所有链"
+//	@Param		topic			query		string	true	"事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）"
 //	@Param		id				query		int		false	"游标：只返回 id 大于它的记录"
 //	@Param		block_number	query		int		false	"区块高度"
 //	@Param		tx_hash			query		string	false	"交易 hash"
@@ -64,8 +64,8 @@ func (m *Mos) List(c *gin.Context) {
 //	@Tags		mos
 //	@Produce	json
 //	@Param		project_id		query		int		true	"项目 id（必填，非 0）"
-//	@Param		chain_id		query		int		false	"链 id"
-//	@Param		topic			query		string	false	"事件 topic，多个用英文逗号分隔"
+//	@Param		chain_id		query		int		false	"链 id；不传则返回所有链"
+//	@Param		topic			query		string	true	"事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）"
 //	@Param		id				query		int		false	"游标：只返回 id 大于它的记录"
 //	@Param		block_number	query		int		false	"区块高度"
 //	@Param		tx_hash			query		string	false	"交易 hash"
@@ -100,7 +100,7 @@ func (m *Mos) MaxID(c *gin.Context) {
 //	@Produce	json
 //	@Param		chain_id		query		int		true	"链 id（必填，非 0）"
 //	@Param		project_id		query		int		false	"项目 id"
-//	@Param		topic			query		string	false	"事件 topic，多个用英文逗号分隔"
+//	@Param		topic			query		string	true	"事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）"
 //	@Param		id				query		int		false	"游标：只返回 id 大于它的记录"
 //	@Param		block_number	query		int		false	"区块高度"
 //	@Param		tx_hash			query		string	false	"交易 hash"

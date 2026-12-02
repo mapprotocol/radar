@@ -495,9 +495,10 @@ paths:
         in: query
         name: project_id
         type: integer
-      - description: 事件 topic，多个用英文逗号分隔
+      - description: 事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）
         in: query
         name: topic
+        required: true
         type: string
       - description: 游标：只返回 id 大于它的记录
         in: query
@@ -547,13 +548,14 @@ paths:
         name: project_id
         required: true
         type: integer
-      - description: 链 id
+      - description: 链 id；不传则返回所有链
         in: query
         name: chain_id
         type: integer
-      - description: 事件 topic，多个用英文逗号分隔
+      - description: 事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）
         in: query
         name: topic
+        required: true
         type: string
       - description: 游标：只返回 id 大于它的记录
         in: query
@@ -601,13 +603,14 @@ paths:
         name: project_id
         required: true
         type: integer
-      - description: 链 id
+      - description: 链 id；不传则返回所有链
         in: query
         name: chain_id
         type: integer
-      - description: 事件 topic，多个用英文逗号分隔
+      - description: 事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）
         in: query
         name: topic
+        required: true
         type: string
       - description: 游标：只返回 id 大于它的记录
         in: query

@@ -511,9 +511,10 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "事件 topic，多个用英文逗号分隔",
+                        "description": "事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）",
                         "name": "topic",
-                        "in": "query"
+                        "in": "query",
+                        "required": true
                     },
                     {
                         "type": "integer",
@@ -596,15 +597,16 @@ const docTemplate = `{
                     },
                     {
                         "type": "integer",
-                        "description": "链 id",
+                        "description": "链 id；不传则返回所有链",
                         "name": "chain_id",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "事件 topic，多个用英文逗号分隔",
+                        "description": "事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）",
                         "name": "topic",
-                        "in": "query"
+                        "in": "query",
+                        "required": true
                     },
                     {
                         "type": "integer",
@@ -686,15 +688,16 @@ const docTemplate = `{
                     },
                     {
                         "type": "integer",
-                        "description": "链 id",
+                        "description": "链 id；不传则返回所有链",
                         "name": "chain_id",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "事件 topic，多个用英文逗号分隔",
+                        "description": "事件 topic，多个用英文逗号分隔（必填：不传时只匹配 event 表 id 最小的 100 个事件，结果不完整且不会报错）",
                         "name": "topic",
-                        "in": "query"
+                        "in": "query",
+                        "required": true
                     },
                     {
                         "type": "integer",
